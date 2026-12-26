@@ -1,7 +1,7 @@
 {
   "id": "everforest",
   "name": "Everforest",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Kothar",
   "description": "The Everforest palette by sainnhe.",
   "variants": {
@@ -15,13 +15,13 @@
     "hover": "#3d484d",
     "border": "#3d484d",
     "text": "#d3c6aa",
-    "muted": "#9da9a0",
-    "faint": "#7a8478",
+    "muted": "#9faba2",
+    "faint": "#949f92",
     "accent": "#a7c080",
     "on-accent": "#2d353b",
     "green": "#a7c080",
     "amber": "#dbbc7f",
-    "red": "#e67e80"
+    "red": "#f98f90"
   },
   "light": {
     "bg": "#fdf6e3",
@@ -32,10 +32,10 @@
     "text": "#4f5b63",
     "muted": "#5c6861",
     "faint": "#636c68",
-    "accent": "#8da101",
+    "accent": "#657401",
     "on-accent": "#fdf6e3",
-    "green": "#8da101",
-    "amber": "#dfa000",
-    "red": "#f85552"
+    "green": "#616f02",
+    "amber": "#8b6302",
+    "red": "#c41c27"
   }
 }
