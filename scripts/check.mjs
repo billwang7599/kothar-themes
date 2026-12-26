@@ -36,7 +36,7 @@ const KNOWN = {
   'nord dark faint on the panel': "Nord's comments are drawn from it",
   'nord dark faint on a card': "Nord's comments are drawn from it",
   'nord dark red on a card': 'any lighter and it reads as pink',
-  'rose-pine dark faint on a card': 'any lighter and it reads as its muted text',
+  'rose-pine dark faint on a card': 'small labels only, kept a clear step below its muted text',
 }
 
 function luminance(hex) {
@@ -93,19 +93,21 @@ export function checkTheme(theme, file) {
 }
 
 // What Kothar draws in the theme's colours: every colour text comes in, on the page, on the panel (the sidebar, a code
-// block) and on a card (the composer, menus, dialogs); muted text on a small tag; red, amber and green on the faint tint
-// of itself behind an error, a warning or an added line; and a button's label. The mixes are Kothar's
-// (packages/ui/src/styles.css).
+// block) and on a card (the composer, menus, dialogs); text and muted text on a card's row lit under the pointer;
+// muted text on a small tag; red, amber and green on the faint tint of itself behind an error, a warning or an added
+// line; and a button's label. The mixes are Kothar's (packages/ui/src/styles.css).
 const TEXT = ['text', 'muted', 'faint', 'accent', 'green', 'amber', 'red']
 const TINTS = { dark: { red: 0.12, amber: 0.12, green: 0.1 }, light: { red: 0.12, amber: 0.08, green: 0.1 } }
 
 function contrasts(palette, scheme) {
   const { bg, panel } = palette
   const card = scheme === 'dark' ? mix(palette.text, 0.04, over(panel, bg)) : mix('#ffffff', 0.55, bg)
+  const lit = mix(palette.text, 0.07, card)
   const surfaces = { 'the page': bg, 'the panel': over(panel, bg), 'a card': card }
   const on = (color, surface) => contrast(over(palette[color], surface), surface)
   return [
     ...TEXT.flatMap((color) => Object.entries(surfaces).map(([name, surface]) => ({ pair: `${color} on ${name}`, ratio: on(color, surface), least: 4.5 }))),
+    ...['text', 'muted'].map((color) => ({ pair: `${color} on a lit card`, ratio: on(color, lit), least: 4.5 })),
     { pair: 'muted on a small tag', ratio: on('muted', over(palette.raised, bg)), least: 4.5 },
     ...Object.entries(TINTS[scheme]).map(([color, by]) => ({ pair: `${color} on its own tint`, ratio: on(color, mix(palette[color], by, bg)), least: 4.5 })),
     { pair: 'on-accent on the accent', ratio: on('on-accent', palette.accent), least: 3 },
