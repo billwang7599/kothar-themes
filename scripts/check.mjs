@@ -29,6 +29,20 @@ function text(value, what, max) {
 // Every 3- and 4-digit colour is widened, so contrast maths reads one shape.
 const wide = (hex) => (hex.length <= 5 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex)
 
+// Colours that stay under a pair's minimum, and why: "<id> <scheme> <colour> on <surface>". Keep it short; one that no
+// longer falls short has to come off.
+const KNOWN = {
+  'nord dark faint on the page': "Nord's comments are drawn from it; any lighter and they'd stand out like its muted text",
+  'nord dark faint on the panel': "Nord's comments are drawn from it",
+  'nord dark faint on a card': "Nord's comments are drawn from it",
+  'nord dark red on a card': 'any lighter and it reads as pink',
+  'everforest dark muted on the hover fill': 'any lighter and it sits too close to its text',
+  'solarized dark muted on the hover fill': 'any lighter and it sits too close to its text',
+  'catppuccin light muted on the hover fill': 'muted only just reads on raised, and the hover fill has to be darker than that',
+  'rose-pine light muted on the hover fill': 'a hover fill light enough hardly shows on a raised button',
+  'tokyo-night light muted on the hover fill': 'a hover fill light enough only shows on a raised button as a much stronger blue',
+}
+
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(wide(hex).slice(i, i + 2), 16) / 255
@@ -37,15 +51,16 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
+// share of the top colour (0 to 1) over the under one.
+function mix(top, share, under) {
+  const channel = (hex, i) => parseInt(wide(hex).slice(i, i + 2), 16)
+  const mixed = [1, 3, 5].map((i) => Math.round(channel(top, i) * share + channel(under, i) * (1 - share)))
+  return `#${mixed.map((v) => v.toString(16).padStart(2, '0')).join('')}`
+}
+
 function over(top, under) {
-  top = wide(top)
-  under = wide(under)
-  const alpha = top.length === 9 ? parseInt(top.slice(7), 16) / 255 : 1
-  const mix = [1, 3, 5].map((i) => {
-    const v = parseInt(top.slice(i, i + 2), 16) * alpha + parseInt(under.slice(i, i + 2), 16) * (1 - alpha)
-    return Math.round(v).toString(16).padStart(2, '0')
-  })
-  return `#${mix.join('')}`
+  const alpha = wide(top).slice(7)
+  return mix(top, alpha ? parseInt(alpha, 16) / 255 : 1, under)
 }
 
 function contrast(a, b) {
@@ -73,17 +88,38 @@ export function checkTheme(theme, file) {
         throw new Error(`${scheme} ${token} must be a hex colour`)
       }
     }
-    const { bg, panel, text: body, muted, faint } = theme[scheme]
-    const surfaces = [bg, over(panel, bg)]
-    // Body text everywhere; secondary text on light pages, as Kothar's own themes are held to.
-    const read = scheme === 'light' ? { text: body, muted, faint } : { text: body }
-    for (const surface of surfaces) {
-      for (const [name, color] of Object.entries(read)) {
-        const ratio = contrast(over(color, surface), surface)
-        if (ratio < 4.5) throw new Error(`${scheme} ${name} on ${surface} is ${ratio.toFixed(2)}:1; it needs 4.5:1`)
-      }
+    for (const { pair, ratio, least } of contrasts(theme[scheme], scheme)) {
+      const known = Object.hasOwn(KNOWN, `${theme.id} ${scheme} ${pair}`)
+      if (ratio < least && !known) throw new Error(`${scheme} ${pair} is ${ratio.toFixed(2)}:1; it needs ${least}:1`)
+      if (ratio >= least && known) throw new Error(`${scheme} ${pair} is ${ratio.toFixed(2)}:1 now; take it off KNOWN in check.mjs`)
     }
   }
+}
+
+// What Kothar draws in the theme's colours: every colour text comes in, on the page, on the panel (the sidebar, a code
+// block) and on a card (the composer, menus, dialogs); text and muted text on a card's row lit under the pointer and on
+// the strongest hover fill there; muted text on a small tag; red, amber and green on the faint tint of
+// itself behind an error, a warning or an added line; and a button's label. The mixes are Kothar's
+// (packages/ui/src/styles.css).
+const TEXT = ['text', 'muted', 'faint', 'accent', 'green', 'amber', 'red']
+const TINTS = { dark: { red: 0.12, amber: 0.12, green: 0.1 }, light: { red: 0.12, amber: 0.08, green: 0.1 } }
+
+function contrasts(palette, scheme) {
+  const { bg, panel } = palette
+  const card = scheme === 'dark' ? mix(palette.text, 0.04, over(panel, bg)) : mix('#ffffff', 0.55, bg)
+  const lit = mix(palette.text, 0.07, card)
+  // --hover: the theme's own in the light; on a lifted surface in the dark, 22 of 255 up from the card.
+  const hover = scheme === 'light' ? over(palette.hover, card) : `#${[1, 3, 5].map((i) => Math.min(255, parseInt(card.slice(i, i + 2), 16) + 22).toString(16).padStart(2, '0')).join('')}`
+  const surfaces = { 'the page': bg, 'the panel': over(panel, bg), 'a card': card }
+  const on = (color, surface) => contrast(over(palette[color], surface), surface)
+  return [
+    ...TEXT.flatMap((color) => Object.entries(surfaces).map(([name, surface]) => ({ pair: `${color} on ${name}`, ratio: on(color, surface), least: 4.5 }))),
+    ...['text', 'muted'].map((color) => ({ pair: `${color} on a lit card`, ratio: on(color, lit), least: 4.5 })),
+    ...['text', 'muted'].map((color) => ({ pair: `${color} on the hover fill`, ratio: on(color, hover), least: 4.5 })),
+    { pair: 'muted on a small tag', ratio: on('muted', over(palette.raised, bg)), least: 4.5 },
+    ...Object.entries(TINTS[scheme]).map(([color, by]) => ({ pair: `${color} on its own tint`, ratio: on(color, mix(palette[color], by, bg)), least: 4.5 })),
+    { pair: 'on-accent on the accent', ratio: on('on-accent', palette.accent), least: 3 },
+  ]
 }
 
 const dir = fileURLToPath(new URL('../themes/', import.meta.url))
