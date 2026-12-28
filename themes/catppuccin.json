@@ -1,7 +1,7 @@
 {
   "id": "catppuccin",
   "name": "Catppuccin",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Kothar",
   "description": "The Catppuccin palette, in its Mocha and Latte flavors.",
   "variants": {
@@ -34,7 +34,7 @@
     "faint": "#646678",
     "accent": "#8738ee",
     "on-accent": "#eff1f5",
-    "green": "#1d7500",
+    "green": "#1b6f00",
     "amber": "#935a02",
     "red": "#c10131"
   }
