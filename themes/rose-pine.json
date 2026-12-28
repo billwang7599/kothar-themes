@@ -1,7 +1,7 @@
 {
   "id": "rose-pine",
   "name": "Rosé Pine",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Kothar",
   "description": "The Rosé Pine palette, in its Main and Dawn variants.",
   "variants": {
@@ -36,6 +36,6 @@
     "on-accent": "#faf4ed",
     "green": "#286983",
     "amber": "#955d02",
-    "red": "#9b4c64"
+    "red": "#944960"
   }
 }

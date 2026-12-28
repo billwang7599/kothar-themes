@@ -1,7 +1,7 @@
 {
   "id": "everforest",
   "name": "Everforest",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Kothar",
   "description": "The Everforest palette by sainnhe.",
   "variants": {
@@ -34,7 +34,7 @@
     "faint": "#636c68",
     "accent": "#657401",
     "on-accent": "#fdf6e3",
-    "green": "#616f02",
+    "green": "#5d6a02",
     "amber": "#8b6302",
     "red": "#c41c27"
   }

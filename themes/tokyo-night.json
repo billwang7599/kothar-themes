@@ -1,7 +1,7 @@
 {
   "id": "tokyo-night",
   "name": "Tokyo Night",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Kothar",
   "description": "The Tokyo Night palette by enkia.",
   "variants": {
@@ -34,7 +34,7 @@
     "faint": "#555a76",
     "accent": "#0059be",
     "on-accent": "#e1e2e7",
-    "green": "#486429",
+    "green": "#425b25",
     "amber": "#765729",
     "red": "#af0041"
   }
